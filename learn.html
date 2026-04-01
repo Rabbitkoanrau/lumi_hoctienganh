@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumi — Bài học</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="page-content">
+      <div class="container">
+
+        <!-- Lesson Top Bar -->
+        <div class="lesson-top-bar">
+          <button class="close-btn" onclick="window.location.href='index.html'">✕</button>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="lesson-progress" style="width:0%"></div>
+          </div>
+          <span class="lesson-count" id="lesson-count">0/0</span>
+        </div>
+
+        <!-- Lesson Select (shown when no lesson active) -->
+        <div id="lesson-select">
+          <div class="text-center mt-xl">
+            <div class="character-avatar medium" style="margin:0 auto">🦊</div>
+            <h2 class="section-title mt-lg" id="select-greeting">Hôm nay học gì nào?</h2>
+            <p style="color:var(--text-secondary)">Chọn bài học bên dưới 👇</p>
+          </div>
+          <div id="lesson-cards" class="mt-xl"></div>
+        </div>
+
+        <!-- Active Lesson Area (hidden initially) -->
+        <div id="lesson-active" class="hidden">
+          <!-- Word Card -->
+          <div class="word-card" id="word-card">
+            <div class="english-word" id="word-english"></div>
+            <div class="phonetic" id="word-phonetic"></div>
+            <div class="vietnamese-word" id="word-vietnamese"></div>
+            <button class="listen-btn" id="listen-btn" onclick="speakWord()">🔊 Nghe phát âm</button>
+          </div>
+
+          <!-- Question -->
+          <div id="question-area" class="hidden">
+            <p style="text-align:center;color:var(--text-secondary);margin-bottom:var(--space-lg)" id="question-subtext"></p>
+            <div class="options-grid" id="options-grid"></div>
+          </div>
+
+          <!-- Character Feedback -->
+          <div class="character-container mt-xl" id="feedback-area" style="display:none">
+            <div class="character-avatar small" id="feedback-avatar">🦊</div>
+            <div class="speech-bubble" id="feedback-bubble"></div>
+          </div>
+
+          <!-- Next Button -->
+          <div class="text-center mt-xl">
+            <button class="btn btn-primary btn-lg hidden" id="next-btn" onclick="nextQuestion()">
+              Tiếp tục →
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="js/gamification.js"></script>
+  <script src="js/lessons.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let currentQuiz = [];
+    let currentIndex = 0;
+    let correctCount = 0;
+    let currentDayKey = '';
+    let phase = 'show'; // 'show' | 'quiz' | 'feedback'
+
+    function startLesson(dayKey) {
+      currentDayKey = dayKey;
+      currentQuiz = generateQuiz(dayKey);
+      currentIndex = 0;
+      correctCount = 0;
+      phase = 'show';
+
+      document.getElementById('lesson-select').classList.add('hidden');
+      document.getElementById('lesson-active').classList.remove('hidden');
+      updateProgress();
+      showWord();
+    }
+
+    function showWord() {
+      phase = 'show';
+      const q = currentQuiz[currentIndex];
+      document.getElementById('word-english').textContent = q.word.english;
+      document.getElementById('word-phonetic').textContent = q.word.phonetic;
+      document.getElementById('word-vietnamese').textContent = q.word.vietnamese;
+      document.getElementById('word-card').classList.remove('hidden');
+      document.getElementById('question-area').classList.add('hidden');
+      document.getElementById('feedback-area').style.display = 'none';
+      document.getElementById('next-btn').classList.remove('hidden');
+      document.getElementById('next-btn').textContent = 'Tôi nhớ rồi! →';
+      updateProgress();
+    }
+
+    function showQuiz() {
+      phase = 'quiz';
+      const q = currentQuiz[currentIndex];
+      document.getElementById('word-card').classList.add('hidden');
+      document.getElementById('question-area').classList.remove('hidden');
+      document.getElementById('question-subtext').textContent = q.question.subtext;
+      document.getElementById('next-btn').classList.add('hidden');
+      document.getElementById('feedback-area').style.display = 'none';
+
+      const grid = document.getElementById('options-grid');
+      grid.innerHTML = '';
+      const letters = ['A', 'B', 'C'];
+
+      // Show the question word prominently
+      grid.innerHTML = `<div class="text-center mb-lg" style="font-size:var(--fs-2xl);font-weight:700;">${q.question.text}</div>`;
+
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt.text}</span>`;
+        btn.onclick = () => handleAnswer(opt.isCorrect, btn);
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(isCorrect, btnEl) {
+      // Disable all buttons
+      document.querySelectorAll('.option-btn').forEach(b => {
+        b.style.pointerEvents = 'none';
+      });
+
+      const feedbackArea = document.getElementById('feedback-area');
+      const feedbackAvatar = document.getElementById('feedback-avatar');
+      const feedbackBubble = document.getElementById('feedback-bubble');
+      feedbackArea.style.display = 'flex';
+
+      if (isCorrect) {
+        btnEl.classList.add('correct');
+        correctCount++;
+        playCorrectSound();
+        const praise = getRandomPraise();
+        feedbackBubble.textContent = praise.en;
+        feedbackAvatar.className = 'character-avatar small excited';
+        addXP(10);
+        showXPPopup(10);
+      } else {
+        btnEl.classList.add('incorrect');
+        playIncorrectSound();
+        // Highlight correct answer
+        document.querySelectorAll('.option-btn').forEach(b => {
+          if (b.querySelector('span:last-child').textContent === currentQuiz[currentIndex].options.find(o => o.isCorrect).text) {
+            b.classList.add('correct');
+          }
+        });
+        const enc = getRandomEncouragement();
+        feedbackBubble.textContent = enc.en;
+        feedbackAvatar.className = 'character-avatar small sad';
+      }
+
+      setTimeout(() => {
+        feedbackAvatar.className = 'character-avatar small';
+      }, 600);
+
+      document.getElementById('next-btn').classList.remove('hidden');
+      document.getElementById('next-btn').textContent = 'Tiếp tục →';
+      phase = 'feedback';
+    }
+
+    function nextQuestion() {
+      if (phase === 'show') {
+        showQuiz();
+        return;
+      }
+
+      currentIndex++;
+      if (currentIndex >= currentQuiz.length) {
+        showLessonComplete();
+        return;
+      }
+      showWord();
+    }
+
+    function updateProgress() {
+      const total = currentQuiz.length;
+      const pct = total > 0 ? ((currentIndex) / total) * 100 : 0;
+      document.getElementById('lesson-progress').style.width = pct + '%';
+      document.getElementById('lesson-count').textContent = `${currentIndex}/${total}`;
+    }
+
+    function showLessonComplete() {
+      const result = completeLesson(currentDayKey, correctCount, currentQuiz.length);
+      createConfetti();
+
+      const overlay = document.createElement('div');
+      overlay.className = 'lesson-complete-overlay';
+      overlay.innerHTML = `
+        <div class="lesson-complete-content">
+          <div class="character-avatar" style="margin:0 auto;width:100px;height:100px;font-size:3rem;">🦊</div>
+          <h2>Bài học hoàn thành! 🎉</h2>
+          <p style="color:var(--text-secondary)">Lesson Complete!</p>
+          <div class="xp-earned">+${result.xpEarned} XP ⭐</div>
+          <div class="lesson-stats">
+            <div class="lesson-stat">
+              <div class="value" style="color:var(--accent-green)">${correctCount}</div>
+              <div class="label">Đúng ✅</div>
+            </div>
+            <div class="lesson-stat">
+              <div class="value" style="color:var(--accent-orange)">${currentQuiz.length}</div>
+              <div class="label">Tổng từ 📝</div>
+            </div>
+            <div class="lesson-stat">
+              <div class="value" style="color:var(--accent-purple-light)">🔥 ${result.streak}</div>
+              <div class="label">Streak</div>
+            </div>
+          </div>
+          <div class="speech-bubble no-arrow" style="margin:var(--space-xl) auto 0;max-width:350px;">
+            Tuyệt vời! Bạn đã học ${currentQuiz.length} từ mới! Hẹn gặp lại ngày mai nhé! 🚀
+          </div>
+          <div style="margin-top:var(--space-xl);display:flex;flex-direction:column;gap:var(--space-md);max-width:300px;margin-left:auto;margin-right:auto;">
+            <a href="chat.html" class="btn btn-primary btn-block">💬 Luyện nói với Lumi</a>
+            <a href="progress.html" class="btn btn-secondary btn-block">📊 Xem tiến trình</a>
+            <a href="learn.html" class="btn btn-secondary btn-block" onclick="location.reload()">📚 Học bài khác</a>
+          </div>
+        </div>`;
+      document.body.appendChild(overlay);
+    }
+
+    function speakWord() {
+      const word = currentQuiz[currentIndex]?.word?.english;
+      if (word && window.speechSynthesis) {
+        const utt = new SpeechSynthesisUtterance(word);
+        utt.lang = 'en-US';
+        utt.rate = 0.8;
+        speechSynthesis.speak(utt);
+      }
+    }
+
+    // Build lesson selection cards
+    function buildLessonSelect() {
+      const state = loadGameState();
+      const container = document.getElementById('lesson-cards');
+      const greeting = document.getElementById('select-greeting');
+      if (state.userName) {
+        greeting.textContent = `${state.userName}, hôm nay học gì nào? 🎯`;
+      }
+
+      const days = Object.entries(LESSONS);
+      days.forEach(([key, day], i) => {
+        const dayNum = i + 1;
+        const isCompleted = state.lessonsCompleted.includes(key);
+        const isCurrent = dayNum === state.currentDay;
+        const isLocked = dayNum > state.currentDay;
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.marginBottom = 'var(--space-md)';
+        card.style.cursor = isLocked ? 'not-allowed' : 'pointer';
+        card.style.opacity = isLocked ? '0.5' : '1';
+
+        card.innerHTML = `
+          <div style="display:flex;align-items:center;gap:var(--space-lg)">
+            <div class="day-dot ${isCompleted ? 'completed' : isCurrent ? 'current' : 'locked'}">
+              ${isCompleted ? '✓' : dayNum}
+            </div>
+            <div style="flex:1">
+              <div style="font-weight:700;font-size:var(--fs-lg)">
+                ${day.icon} Day ${dayNum}: ${day.title}
+              </div>
+              <div style="color:var(--text-secondary);font-size:var(--fs-sm)">${day.titleVn} · ${day.words.length} từ</div>
+            </div>
+            <div style="font-size:1.2rem">${isCompleted ? '✅' : isCurrent ? '▶️' : '🔒'}</div>
+          </div>`;
+
+        if (!isLocked) {
+          card.onclick = () => startLesson(key);
+        }
+        container.appendChild(card);
+      });
+    }
+
+    // Init
+    const pageState = loadGameState();
+    if (!pageState.onboarded) {
+      window.location.href = 'quickstart.html';
+    }
+    buildLessonSelect();
+    initPage('learn');
+  </script>
+</body>
+</html>

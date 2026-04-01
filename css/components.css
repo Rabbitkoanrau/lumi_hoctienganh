@@ -1,0 +1,56 @@
+/* LUMI ENGLISH — Component Styles (Part 2) */
+
+/* Character Avatar */
+.character-container{display:flex;flex-direction:column;align-items:center;gap:var(--space-md)}
+.character-avatar{width:120px;height:120px;border-radius:50%;background:var(--gradient-primary);display:flex;align-items:center;justify-content:center;font-size:3.5rem;box-shadow:var(--shadow-glow-purple);animation:charBounce 3s ease-in-out infinite;position:relative;transition:all var(--transition-base)}
+.character-avatar.small{width:60px;height:60px;font-size:1.8rem;animation:charBounce 4s ease-in-out infinite}
+.character-avatar.medium{width:80px;height:80px;font-size:2.5rem}
+.character-avatar.excited{animation:charExcited 0.5s ease-in-out;box-shadow:0 0 50px rgba(52,211,153,0.5)}
+.character-avatar.thinking{animation:charThink 2s ease-in-out infinite}
+.character-avatar.sad{animation:charSad 0.5s ease-in-out}
+@keyframes charBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes charExcited{0%{transform:scale(1) rotate(0)}25%{transform:scale(1.2) rotate(-5deg)}50%{transform:scale(1.1) rotate(5deg)}75%{transform:scale(1.15) rotate(-3deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes charThink{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-3px) rotate(2deg)}75%{transform:translateY(-3px) rotate(-2deg)}}
+@keyframes charSad{0%{transform:translateY(0)}50%{transform:translateY(5px) scale(0.95)}100%{transform:translateY(0) scale(1)}}
+
+/* Speech Bubble */
+.speech-bubble{background:var(--bg-glass);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-lg);padding:var(--space-md) var(--space-lg);position:relative;max-width:350px;font-size:var(--fs-base);line-height:1.5;animation:bubbleFadeIn 0.4s ease-out}
+.speech-bubble::after{content:'';position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);width:16px;height:8px;background:var(--bg-glass);clip-path:polygon(0 0,100% 0,50% 100%)}
+.speech-bubble.no-arrow::after{display:none}
+@keyframes bubbleFadeIn{from{opacity:0;transform:translateY(10px) scale(0.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.typing-cursor{display:inline-block;width:2px;height:1em;background:var(--accent-purple-light);margin-left:2px;animation:blink 0.8s step-end infinite;vertical-align:text-bottom}
+@keyframes blink{50%{opacity:0}}
+
+/* Progress Bar */
+.progress-bar-track{width:100%;height:12px;background:rgba(255,255,255,0.06);border-radius:var(--radius-full);overflow:hidden;position:relative}
+.progress-bar-fill{height:100%;border-radius:var(--radius-full);background:var(--gradient-primary);transition:width 0.8s cubic-bezier(0.4,0,0.2,1);position:relative}
+.progress-bar-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);animation:shimmer 2s ease-in-out infinite}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.progress-bar-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-sm);font-size:var(--fs-sm);color:var(--text-secondary)}
+
+/* XP & Streak Badges */
+.xp-badge{display:inline-flex;align-items:center;gap:var(--space-xs);background:linear-gradient(135deg,rgba(251,191,36,0.15),rgba(251,146,60,0.1));border:1px solid rgba(251,191,36,0.3);border-radius:var(--radius-full);padding:var(--space-xs) var(--space-md);font-size:var(--fs-sm);font-weight:600;color:var(--accent-yellow)}
+.xp-popup{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:var(--fs-3xl);font-weight:800;color:var(--accent-yellow);text-shadow:0 0 30px rgba(251,191,36,0.5);animation:xpPop 1.2s ease-out forwards;z-index:200;pointer-events:none}
+@keyframes xpPop{0%{opacity:0;transform:translate(-50%,-50%) scale(0.5)}30%{opacity:1;transform:translate(-50%,-60%) scale(1.2)}60%{opacity:1;transform:translate(-50%,-70%) scale(1)}100%{opacity:0;transform:translate(-50%,-120%) scale(0.8)}}
+.streak-badge{display:inline-flex;align-items:center;gap:var(--space-xs);background:rgba(251,146,60,0.1);border:1px solid rgba(251,146,60,0.2);border-radius:var(--radius-full);padding:var(--space-xs) var(--space-md);font-size:var(--fs-sm);font-weight:600;color:var(--accent-orange)}
+.streak-flame{animation:flamePulse 1.5s ease-in-out infinite}
+@keyframes flamePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+
+/* Option Buttons */
+.options-grid{display:flex;flex-direction:column;gap:var(--space-md)}
+.option-btn{display:flex;align-items:center;gap:var(--space-md);padding:var(--space-lg);background:white;border:1px solid rgba(0,0,0,0.08);border-radius:var(--radius-lg);font-size:var(--fs-lg);font-weight:500;color:var(--text-primary);transition:all var(--transition-base);text-align:left;width:100%;box-shadow:0 2px 4px rgba(0,0,0,0.02)}
+.option-btn:hover{border-color:var(--accent-purple);background:rgba(124,92,252,0.05);transform:translateX(4px)}
+.option-btn:active{transform:scale(0.98)}
+.option-btn.correct{border-color:var(--accent-green);background:rgba(52,211,153,0.1);animation:correctPulse 0.5s ease-out}
+.option-btn.incorrect{border-color:var(--accent-red);background:rgba(248,113,113,0.1);animation:shake 0.4s ease-out}
+.option-btn .option-letter{width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,0.05);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:var(--fs-sm);flex-shrink:0}
+@keyframes correctPulse{0%{transform:scale(1)}50%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+/* Word Display Card */
+.word-card{text-align:center;padding:var(--space-2xl) var(--space-xl);background:white;border:1px solid rgba(0,0,0,0.08);border-radius:var(--radius-xl);margin:var(--space-xl) 0;box-shadow:0 4px 20px rgba(0,0,0,0.03)}
+.word-card .english-word{font-size:var(--fs-4xl);font-weight:800;background:var(--gradient-primary);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:var(--space-sm)}
+.word-card .vietnamese-word{font-size:var(--fs-xl);color:var(--text-secondary)}
+.word-card .phonetic{font-size:var(--fs-base);color:var(--text-muted);font-style:italic;margin-top:var(--space-xs)}
+.word-card .listen-btn{margin-top:var(--space-lg);background:rgba(124,92,252,0.15);border:1px solid rgba(124,92,252,0.3);color:var(--accent-purple-light);padding:var(--space-sm) var(--space-lg);border-radius:var(--radius-full);font-size:var(--fs-base);font-weight:500;transition:all var(--transition-base)}
+.word-card .listen-btn:hover{background:rgba(124,92,252,0.25)}

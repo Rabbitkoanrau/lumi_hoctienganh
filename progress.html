@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumi — Tiến trình</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="page-content">
+      <div class="container">
+
+        <!-- Character Greeting -->
+        <div class="text-center mt-lg">
+          <div class="character-avatar medium" style="margin:0 auto">🦊</div>
+          <div class="speech-bubble mt-md" style="margin:var(--space-md) auto 0" id="progress-greeting">
+            Loading...
+          </div>
+        </div>
+
+        <!-- Level Badge -->
+        <div class="text-center mt-xl">
+          <div class="level-badge" id="level-badge">🌱 Beginner</div>
+        </div>
+
+        <!-- A0 → A1 Progress -->
+        <div class="card mt-xl">
+          <div class="progress-bar-label">
+            <span>A0 (Chưa biết gì)</span>
+            <span>A1 (Giao tiếp cơ bản)</span>
+          </div>
+          <div class="progress-bar-track" style="height:16px">
+            <div class="progress-bar-fill" id="a1-progress" style="width:0%"></div>
+          </div>
+          <p class="text-center mt-sm" style="font-size:var(--fs-sm);color:var(--text-secondary)" id="a1-label"></p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid mt-xl">
+          <div class="stat-card yellow">
+            <div class="stat-value" id="stat-xp">0</div>
+            <div class="stat-label">⭐ Tổng XP</div>
+          </div>
+          <div class="stat-card orange">
+            <div class="stat-value" id="stat-streak">0</div>
+            <div class="stat-label">🔥 Streak (ngày)</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-value" id="stat-words">0</div>
+            <div class="stat-label">📝 Từ đã học</div>
+          </div>
+          <div class="stat-card purple">
+            <div class="stat-value" id="stat-accuracy">0%</div>
+            <div class="stat-label">🎯 Độ chính xác</div>
+          </div>
+        </div>
+
+        <!-- Motivational Banner -->
+        <div class="moti-banner mt-xl" id="moti-banner">
+          🚀 Bạn đang dẫn trước 30% người học khác!
+        </div>
+
+        <!-- Day Track -->
+        <div class="mt-xl">
+          <h3 class="section-title">Hành trình 14 ngày 📅</h3>
+          <div class="day-track" id="day-track"></div>
+        </div>
+
+        <!-- Level Progress -->
+        <div class="card mt-xl">
+          <h3 class="section-title" style="margin-bottom:var(--space-md)">Level Progress 🏆</h3>
+          <div class="progress-bar-label">
+            <span id="current-level-name">Beginner</span>
+            <span id="next-level-name">Explorer</span>
+          </div>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="level-progress" style="width:0%"></div>
+          </div>
+          <p class="text-center mt-sm" style="font-size:var(--fs-sm);color:var(--text-secondary)" id="level-label"></p>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="mt-xl" style="padding-bottom:40px">
+          <a href="learn.html" class="btn btn-primary btn-block mb-md">📚 Tiếp tục học</a>
+          <a href="chat.html" class="btn btn-secondary btn-block">💬 Nói chuyện với Lumi</a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="js/gamification.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function renderProgress() {
+      const state = loadGameState();
+      const name = state.userName || 'bạn';
+      const level = getLevel(state.xp);
+      const nextLvl = getNextLevel(state.xp);
+      const lvlProgress = getLevelProgress(state.xp);
+      const ahead = getAheadPercent(state.xp);
+      const accuracy = state.totalAnswered > 0
+        ? Math.round((state.totalCorrect / state.totalAnswered) * 100)
+        : 0;
+
+      // A1 progress (14 days, each 7.14%)
+      const a1Pct = Math.min(100, Math.round((state.lessonsCompleted.length / 14) * 100));
+
+      // Greeting
+      const greetings = [
+        `Wow, ${name}! Bạn đã học ${state.wordsLearned} từ rồi! Tuyệt vời! 🚀`,
+        `${name} ơi, bạn đang tiến bộ rất nhanh! Tôi tự hào về bạn! 🌟`,
+        `Chào ${name}! Streak ${state.streak} ngày — quá đỉnh! 🔥`
+      ];
+      document.getElementById('progress-greeting').textContent =
+        greetings[Math.floor(Math.random() * greetings.length)];
+
+      // Level badge
+      document.getElementById('level-badge').innerHTML = `${level.icon} ${level.name}`;
+      document.getElementById('level-badge').style.background =
+        `linear-gradient(135deg, ${level.color}, ${level.color}88)`;
+
+      // A1 progress
+      setTimeout(() => {
+        document.getElementById('a1-progress').style.width = a1Pct + '%';
+      }, 300);
+      document.getElementById('a1-label').textContent =
+        `${a1Pct}% — ${state.lessonsCompleted.length}/14 bài hoàn thành`;
+
+      // Stats
+      document.getElementById('stat-xp').textContent = state.xp;
+      document.getElementById('stat-streak').textContent = state.streak;
+      document.getElementById('stat-words').textContent = state.wordsLearned;
+      document.getElementById('stat-accuracy').textContent = accuracy + '%';
+
+      // Motivational banner
+      document.getElementById('moti-banner').textContent =
+        `🚀 Bạn đang dẫn trước ${ahead}% người học khác!`;
+
+      // Day track
+      const dayTrack = document.getElementById('day-track');
+      dayTrack.innerHTML = '';
+      for (let d = 1; d <= 14; d++) {
+        const isCompleted = state.lessonsCompleted.includes('day' + d);
+        const isCurrent = d === state.currentDay;
+        const dot = document.createElement('div');
+        dot.className = `day-dot ${isCompleted ? 'completed' : isCurrent ? 'current' : 'locked'}`;
+        dot.textContent = isCompleted ? '✓' : d;
+        dayTrack.appendChild(dot);
+      }
+
+      // Level progress
+      document.getElementById('current-level-name').textContent = `${level.icon} ${level.name}`;
+      document.getElementById('next-level-name').textContent =
+        nextLvl ? `${nextLvl.icon} ${nextLvl.name}` : '🏆 Max!';
+      setTimeout(() => {
+        document.getElementById('level-progress').style.width = lvlProgress + '%';
+      }, 500);
+      document.getElementById('level-label').textContent =
+        nextLvl ? `${state.xp}/${nextLvl.min} XP` : `${state.xp} XP — Max Level!`;
+    }
+
+    // Init
+    const ps = loadGameState();
+    if (!ps.onboarded) window.location.href = 'quickstart.html';
+    renderProgress();
+    initPage('progress');
+  </script>
+</body>
+</html>

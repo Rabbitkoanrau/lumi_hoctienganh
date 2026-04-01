@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumi — Nói chuyện</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="page-content">
+      <div class="container">
+
+        <!-- Topic Select -->
+        <div id="topic-select">
+          <div class="text-center mt-lg">
+            <div class="character-avatar medium" style="margin:0 auto">🦊</div>
+            <h2 class="section-title mt-lg">Nói chuyện với Lumi! 💬</h2>
+            <p style="color:var(--text-secondary)">Chọn chủ đề để bắt đầu trò chuyện</p>
+          </div>
+          <div id="topic-cards" class="mt-xl"></div>
+        </div>
+
+        <!-- Chat View -->
+        <div id="chat-view" class="hidden">
+          <div style="display:flex;align-items:center;gap:var(--space-md);padding:var(--space-md) 0;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:var(--space-md)">
+            <button class="close-btn" onclick="backToTopics()" style="background:none;color:var(--text-muted);font-size:1.3rem;cursor:pointer;border:none">←</button>
+            <div class="character-avatar small" style="animation:none">🦊</div>
+            <div>
+              <div style="font-weight:700">Lumi 🦊</div>
+              <div style="font-size:var(--fs-xs);color:var(--accent-green)">● Online</div>
+            </div>
+          </div>
+          <div class="chat-messages" id="chat-messages"></div>
+          <div class="chat-choices" id="chat-choices"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="js/gamification.js"></script>
+  <script src="js/lessons.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let currentDialogue = null;
+    let currentStep = 0;
+    let chatXP = 0;
+
+    function buildTopicSelect() {
+      const container = document.getElementById('topic-cards');
+      const state = loadGameState();
+      const topics = [
+        { key: 'greetings', icon: '👋', title: 'Say Hello!', titleVn: 'Nói xin chào!', unlocked: true },
+        { key: 'feelings', icon: '😊', title: 'How are you?', titleVn: 'Bạn khỏe không?', unlocked: state.lessonsCompleted.length >= 1 },
+        { key: 'shopping', icon: '🛍️', title: 'At the store', titleVn: 'Ở cửa hàng', unlocked: false },
+        { key: 'restaurant', icon: '🍜', title: 'At a restaurant', titleVn: 'Ở nhà hàng', unlocked: false }
+      ];
+
+      topics.forEach(t => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.marginBottom = 'var(--space-md)';
+        card.style.cursor = t.unlocked ? 'pointer' : 'not-allowed';
+        card.style.opacity = t.unlocked ? '1' : '0.5';
+        card.innerHTML = `
+          <div style="display:flex;align-items:center;gap:var(--space-lg)">
+            <div style="font-size:2rem">${t.icon}</div>
+            <div style="flex:1">
+              <div style="font-weight:700;font-size:var(--fs-lg)">${t.title}</div>
+              <div style="color:var(--text-secondary);font-size:var(--fs-sm)">${t.titleVn}</div>
+            </div>
+            <div>${t.unlocked ? '▶️' : '🔒'}</div>
+          </div>`;
+        if (t.unlocked && CHAT_DIALOGUES[t.key]) {
+          card.onclick = () => startDialogue(t.key);
+        }
+        container.appendChild(card);
+      });
+    }
+
+    function startDialogue(key) {
+      currentDialogue = CHAT_DIALOGUES[key];
+      currentStep = 0;
+      chatXP = 0;
+      document.getElementById('topic-select').classList.add('hidden');
+      document.getElementById('chat-view').classList.remove('hidden');
+      document.getElementById('chat-messages').innerHTML = '';
+      document.getElementById('chat-choices').innerHTML = '';
+      advanceDialogue();
+    }
+
+    function advanceDialogue() {
+      if (currentStep >= currentDialogue.steps.length) {
+        showChatComplete();
+        return;
+      }
+
+      const step = currentDialogue.steps[currentStep];
+      const state = loadGameState();
+      const name = state.userName || 'bạn';
+
+      // Bot message
+      const botText = step.bot.replace(/\{name\}/g, name);
+      const botVnText = step.botVn.replace(/\{name\}/g, name);
+      addBotMessage(botText, botVnText);
+
+      // Show choices if any
+      if (step.choices) {
+        setTimeout(() => {
+          showChoices(step.choices, name);
+        }, 800);
+      } else {
+        // Auto-advance after a pause
+        currentStep++;
+        if (currentStep < currentDialogue.steps.length) {
+          setTimeout(() => advanceDialogue(), 2000);
+        } else {
+          setTimeout(() => showChatComplete(), 2000);
+        }
+      }
+    }
+
+    function addBotMessage(text, hint) {
+      const msgs = document.getElementById('chat-messages');
+      const msg = document.createElement('div');
+      msg.className = 'chat-msg bot';
+      msg.innerHTML = `
+        <div class="msg-avatar">🦊</div>
+        <div>
+          <div class="msg-bubble">${text}</div>
+          ${hint ? `<div class="msg-hint">${hint}</div>` : ''}
+        </div>`;
+      msgs.appendChild(msg);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function addUserMessage(text) {
+      const msgs = document.getElementById('chat-messages');
+      const msg = document.createElement('div');
+      msg.className = 'chat-msg user';
+      msg.innerHTML = `
+        <div class="msg-avatar">😊</div>
+        <div><div class="msg-bubble">${text}</div></div>`;
+      msgs.appendChild(msg);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function showChoices(choices, name) {
+      const container = document.getElementById('chat-choices');
+      container.innerHTML = '';
+
+      choices.forEach(choice => {
+        const btn = document.createElement('button');
+        btn.className = 'chat-choice-btn';
+        btn.textContent = choice.text.replace(/\{name\}/g, name);
+        btn.onclick = () => {
+          container.innerHTML = '';
+          addUserMessage(choice.text.replace(/\{name\}/g, name));
+
+          setTimeout(() => {
+            const response = choice.response.replace(/\{name\}/g, name);
+            const responseVn = choice.responseVn.replace(/\{name\}/g, name);
+
+            if (choice.correct) {
+              playCorrectSound();
+              chatXP += 15;
+              addXP(15);
+              showXPPopup(15);
+            } else {
+              playIncorrectSound();
+              chatXP += 5;
+              addXP(5);
+            }
+
+            addBotMessage(response, responseVn);
+            currentStep++;
+
+            setTimeout(() => advanceDialogue(), 1500);
+          }, 500);
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function showChatComplete() {
+      createConfetti();
+      addBotMessage('🎉 Great conversation! You earned +' + chatXP + ' XP!', '🎉 Cuộc trò chuyện tuyệt vời! Bạn nhận được +' + chatXP + ' XP!');
+
+      const container = document.getElementById('chat-choices');
+      container.innerHTML = `
+        <a href="learn.html" class="btn btn-primary btn-block" style="text-align:center">📚 Quay lại học</a>
+        <button class="btn btn-secondary btn-block" onclick="backToTopics()">💬 Chọn chủ đề khác</button>
+        <a href="progress.html" class="btn btn-secondary btn-block" style="text-align:center">📊 Xem tiến trình</a>`;
+    }
+
+    function backToTopics() {
+      document.getElementById('topic-select').classList.remove('hidden');
+      document.getElementById('chat-view').classList.add('hidden');
+      currentDialogue = null;
+      currentStep = 0;
+    }
+
+    // Init
+    const ps = loadGameState();
+    if (!ps.onboarded) window.location.href = 'quickstart.html';
+    buildTopicSelect();
+    initPage('chat');
+  </script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumi — Học Tiếng Anh Dễ Dàng & Vui Vẻ</title>
+  <meta name="description" content="Học tiếng Anh miễn phí chỉ 5 phút mỗi ngày với Lumi, bạn đồng hành AI của bạn. Từ A0 đến A1 trong 14 ngày!">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="page-content" style="padding-top: 20px;">
+      <div class="container">
+
+        <!-- Hero -->
+        <section class="hero-section">
+          <div class="character-container">
+            <div class="character-avatar" id="hero-avatar">🦊</div>
+            <div class="speech-bubble" id="hero-bubble">
+              Chào bạn! Mình là <strong>Lumi</strong> 🦊<br>
+              Hãy học tiếng Anh cùng mình nhé!
+            </div>
+          </div>
+
+          <h1 class="hero-title mt-xl">
+            Học tiếng Anh<br><span class="gradient-text">dễ như chơi game</span>
+          </h1>
+          <p class="hero-subtitle">
+            Chỉ 5 phút mỗi ngày. Không ngữ pháp. Không áp lực.<br>
+            Chỉ cần nói chuyện và chơi cùng Lumi! 🎮
+          </p>
+
+          <a href="quickstart.html" class="btn btn-primary btn-lg" id="start-btn">
+            ✨ Bắt đầu ngay! (Start now!)
+          </a>
+
+          <div class="features-row">
+            <div class="feature-pill">🎯 5 phút/ngày</div>
+            <div class="feature-pill">🎮 Như chơi game</div>
+            <div class="feature-pill">🦊 Bạn AI thân thiện</div>
+            <div class="feature-pill">💯 Miễn phí 100%</div>
+          </div>
+        </section>
+
+        <!-- Instant Try -->
+        <section>
+          <div class="try-card" id="try-card" onclick="revealCard()">
+            <div class="try-label">👆 Chạm để thử ngay</div>
+            <div class="try-english">Hello 👋</div>
+            <div class="try-hint">Bạn biết từ này nghĩa là gì không?</div>
+            <div class="try-reveal">✅ Xin chào!</div>
+          </div>
+        </section>
+
+        <!-- Social Proof (Optional - let's keep it minimal) -->
+        <section class="text-center mt-xl" style="padding-bottom: 80px;">
+          <div class="social-proof">
+            <div class="avatars">
+              <span>😊</span><span>🥰</span><span>😎</span><span>🤗</span>
+            </div>
+            <span>10,000+ người đã học với Lumi</span>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="js/gamification.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Check if already onboarded, show different CTA
+    const state = loadGameState();
+    if (state.onboarded) {
+      document.getElementById('start-btn').href = 'learn.html';
+      document.getElementById('start-btn').innerHTML = '📚 Tiếp tục học (Continue learning)';
+    }
+    
+    // Try card
+    function revealCard() {
+      const card = document.getElementById('try-card');
+      card.classList.toggle('revealed');
+      if (card.classList.contains('revealed')) {
+        playCorrectSound();
+        const avatar = document.getElementById('hero-avatar');
+        avatar.classList.add('excited');
+        setTimeout(() => avatar.classList.remove('excited'), 600);
+      }
+    }
+    
+    initPage('home');
+  </script>
+</body>
+</html>

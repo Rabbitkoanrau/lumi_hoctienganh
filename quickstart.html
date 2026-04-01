@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumi — Bắt đầu học</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="page-content" style="padding-top: 40px;">
+      <div class="container">
+
+        <!-- Step Indicators -->
+        <div class="step-dots">
+          <div class="step-dot active" id="dot-1"></div>
+          <div class="step-dot" id="dot-2"></div>
+          <div class="step-dot" id="dot-3"></div>
+        </div>
+
+        <!-- Step 1: Name -->
+        <div class="onboard-step active" id="step-1">
+          <div class="character-avatar" style="margin: 0 auto var(--space-xl);">🦊</div>
+          <h2>Mình là Lumi! 🦊</h2>
+          <p class="step-subtitle">Tên bạn là gì?<br><span style="color:var(--text-muted)">What's your name?</span></p>
+          <input type="text" class="name-input" id="name-input" placeholder="Nhập tên của bạn..." maxlength="30" autofocus>
+          <div class="mt-xl">
+            <button class="btn btn-primary btn-lg" id="name-next-btn" onclick="goToStep(2)" disabled>
+              Tiếp tục →
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Goal -->
+        <div class="onboard-step" id="step-2">
+          <div class="character-avatar" style="margin: 0 auto var(--space-xl);">🦊</div>
+          <h2 id="step2-greeting">Chào bạn! 🎉</h2>
+          <p class="step-subtitle">Bạn muốn học tiếng Anh để làm gì?<br><span style="color:var(--text-muted)">Why do you want to learn English?</span></p>
+          <div class="goal-grid">
+            <div class="goal-card" onclick="selectGoal(this, 'travel')">
+              <div class="goal-emoji">✈️</div>
+              <div class="goal-text">Travel</div>
+              <div class="goal-vn">Du lịch</div>
+            </div>
+            <div class="goal-card" onclick="selectGoal(this, 'work')">
+              <div class="goal-emoji">💼</div>
+              <div class="goal-text">Work</div>
+              <div class="goal-vn">Công việc</div>
+            </div>
+            <div class="goal-card" onclick="selectGoal(this, 'fun')">
+              <div class="goal-emoji">🎮</div>
+              <div class="goal-text">Fun</div>
+              <div class="goal-vn">Giải trí</div>
+            </div>
+            <div class="goal-card" onclick="selectGoal(this, 'chat')">
+              <div class="goal-emoji">💬</div>
+              <div class="goal-text">Chat</div>
+              <div class="goal-vn">Giao tiếp</div>
+            </div>
+          </div>
+          <div class="mt-xl">
+            <button class="btn btn-primary btn-lg" id="goal-next-btn" onclick="goToStep(3)" disabled>
+              Tiếp tục →
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: Welcome -->
+        <div class="onboard-step" id="step-3">
+          <div class="character-container">
+            <div class="character-avatar" id="welcome-avatar" style="width:140px;height:140px;font-size:4rem;">🦊</div>
+            <div class="speech-bubble" id="welcome-bubble" style="max-width:400px;">
+              Loading...
+            </div>
+          </div>
+          <div class="mt-2xl">
+            <div class="card text-center" style="max-width:400px;margin:0 auto;">
+              <div style="font-size:2rem;margin-bottom:var(--space-sm);">🎯</div>
+              <p style="font-weight:600;">Start ở Level 0 → Đạt Level A1 trong 14 ngày</p>
+              <p style="color:var(--text-secondary);font-size:var(--fs-sm);margin-top:var(--space-xs);">Chỉ 5 phút mỗi ngày. Lumi sẽ luôn ở bên bạn!</p>
+            </div>
+          </div>
+          <div class="mt-xl">
+            <a href="learn.html" class="btn btn-primary btn-lg btn-block" style="max-width:400px;margin:0 auto;">
+              🚀 Bắt đầu bài học đầu tiên!
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="js/gamification.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let selectedGoal = '';
+    
+    // Name input handler
+    const nameInput = document.getElementById('name-input');
+    const nameBtn = document.getElementById('name-next-btn');
+    nameInput.addEventListener('input', () => {
+      nameBtn.disabled = nameInput.value.trim().length === 0;
+    });
+    nameInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter' && nameInput.value.trim()) goToStep(2);
+    });
+    
+    function selectGoal(el, goal) {
+      document.querySelectorAll('.goal-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedGoal = goal;
+      document.getElementById('goal-next-btn').disabled = false;
+      playCorrectSound();
+    }
+    
+    function goToStep(step) {
+      // Hide all steps
+      document.querySelectorAll('.onboard-step').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.step-dot').forEach((d, i) => {
+        d.classList.remove('active');
+        if (i < step - 1) d.classList.add('done');
+      });
+      
+      const state = loadGameState();
+      
+      if (step === 2) {
+        const name = nameInput.value.trim();
+        state.userName = name;
+        saveGameState(state);
+        document.getElementById('step2-greeting').textContent = `Chào ${name}! 🎉`;
+      }
+      
+      if (step === 3) {
+        state.userGoal = selectedGoal;
+        state.onboarded = true;
+        saveGameState(state);
+        
+        const bubble = document.getElementById('welcome-bubble');
+        const name = state.userName;
+        typeWriter(bubble, `Hi ${name}! I'm Lumi, your English buddy! 🌟 Mình sẽ giúp bạn nói tiếng Anh thật tự tin! Không cần lo sai — sai cũng vui mà! 😄`);
+        
+        // Excited animation
+        const avatar = document.getElementById('welcome-avatar');
+        avatar.classList.add('excited');
+        setTimeout(() => avatar.classList.remove('excited'), 600);
+        createConfetti();
+      }
+      
+      // Show target step
+      document.getElementById(`step-${step}`).classList.add('active');
+      document.getElementById(`dot-${step}`).classList.add('active');
+    }
+    
+    // Redirect if already onboarded
+    const existingState = loadGameState();
+    if (existingState.onboarded) {
+      window.location.href = 'learn.html';
+    }
+    
+    initPage('quickstart');
+  </script>
+</body>
+</html>
